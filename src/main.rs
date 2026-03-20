@@ -5,7 +5,7 @@ async fn main() {
         .await
         .unwrap();
 
-    axum::serve(listener, hello::app())
+    axum::serve(listener, file_server::app())
         .await
         .unwrap();
 }

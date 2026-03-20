@@ -5,7 +5,7 @@ use tower::ServiceExt;
 
 #[tokio::test]
 async fn root_returns_hello_world() {
-    let response = hello::app()
+    let response = file_server::app()
         .oneshot(
             Request::builder()
                 .uri("/")

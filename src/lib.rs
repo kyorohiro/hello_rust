@@ -1,20 +1,39 @@
-use std::{collections::HashMap, sync::{LazyLock, Mutex}};
+use std::{collections::HashMap, sync::{LazyLock, Mutex, RwLock}};
 
-use axum::{Router, extract::Request, http::StatusCode, response::IntoResponse, routing::get};
+use axum::{Router, extract::{Request}, http::StatusCode, response::IntoResponse, routing::get};
 use url::form_urlencoded;
+pub mod app_utils;
 
+//
+// app state
+//
 #[derive(Debug)]
 struct AppState {
     base_dir: String,
 }
 
-static APP_STATE: LazyLock<Mutex<AppState>> = LazyLock::new(|| {
-    Mutex::new(AppState {
+static APP_STATE: LazyLock<RwLock<AppState>> = LazyLock::new(|| {
+    RwLock::new(AppState {
         base_dir: ".".to_string(),
     })
 });
 
+fn get_base_dir() -> String {
+    APP_STATE.read().unwrap().base_dir.clone()
+}
 
+fn set_base_dir(new_dir: &str) {
+    APP_STATE.write().unwrap().base_dir = new_dir.to_string();
+}
+
+//
+// fn
+//
+
+
+//
+// router
+//
 async fn hello_handler (req: Request) -> impl IntoResponse {
     return (StatusCode::OK, format!("Hello"));
 }
@@ -29,6 +48,8 @@ async fn list_handler(req: Request) -> impl IntoResponse {
         params.insert(key.into_owned(), value.into_owned());
     }
     //params.get("k")
+    //crate::
+
     (StatusCode::OK, format!("path={}, query={}", path, query))
 }
 
