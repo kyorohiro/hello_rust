@@ -155,6 +155,8 @@ dependencies = [
  "fs",
  "http-body-util",
  "rand",
+ "serde",
+ "serde_json",
  "tokio",
  "tower",
  "url",

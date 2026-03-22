@@ -12,6 +12,7 @@ pub mod files {
 
 
     pub async fn list(base_dir: &str, path: &str) -> io::Result<Vec<EntryInfo>> {
+        println!("> list base_dir:{:?} path:{:?}", base_dir, path);
         let target_dir = Path::new(base_dir).join(path);
         let mut result = Vec::new();
 

@@ -1,9 +1,11 @@
 pub mod app_utils;
-use std::{collections::HashMap, sync::{LazyLock, Mutex, RwLock}};
+use std::{
+    collections::HashMap,
+    sync::{LazyLock, Mutex, RwLock},
+};
 
-use axum::{Router, extract::{Request}, http::StatusCode, response::IntoResponse, routing::get};
+use axum::{Router, extract::Request, http::StatusCode, response::IntoResponse, routing::get};
 use url::form_urlencoded;
-
 
 //
 // app state
@@ -31,31 +33,55 @@ fn set_base_dir(new_dir: &str) {
 // fn
 //
 
-
 //
 // router
 //
-async fn hello_handler (req: Request) -> impl IntoResponse {
+async fn hello_handler(req: Request) -> impl IntoResponse {
     return (StatusCode::OK, format!("Hello"));
 }
 
 async fn list_handler(req: Request) -> impl IntoResponse {
-    let path = req.uri().path().to_string();
+    println!("> list_handler");
+    //let url_path = req.uri().path().to_string();
     let query = req.uri().query().unwrap_or("").to_string();
     // req.uri().query()
-    
+
     let mut params = HashMap::new();
     for (key, value) in form_urlencoded::parse(query.as_bytes()) {
         params.insert(key.into_owned(), value.into_owned());
     }
+
+    println!(">> params {:?}" , params);
+    let path = params.get("path").unwrap();
+
     //params.get("k")
     //crate::
+    let mut res_files: Vec<serde_json::Value> = Vec::new();
+    let files = crate::app_utils::files::list(&get_base_dir(), &path)
+        .await
+        .unwrap();
+    for i in 0..files.len() {
+        let f = files.get(i);
+        if f.is_some() {
+            let f = f.unwrap();
+            res_files.push(serde_json::json!({
+                "name": f.name,
+                "isDir": f.is_dir,
+                "isFile": f.is_file,
+            }));
+        }
+    }
 
-    (StatusCode::OK, format!("path={}, query={}", path, query))
+    let body = serde_json::json!({
+        "files": res_files
+    });
+    println!("body:{:?}", body);
+    (StatusCode::OK, serde_json::to_string(&body).unwrap())
 }
 
 pub fn app() -> Router {
-    Router::new().route("/api/list", get(list_handler))
-    //
-    .route("/hello", get(hello_handler))
+    Router::new()
+        .route("/api/list", get(list_handler))
+        //
+        .route("/hello", get(hello_handler))
 }
