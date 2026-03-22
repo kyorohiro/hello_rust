@@ -5,10 +5,11 @@ pub mod files {
 
     #[derive(Debug)]
     pub struct EntryInfo {
-        name: String,
-        is_dir: bool,
-        is_file: bool,
+        pub name: String,
+        pub is_dir: bool,
+        pub is_file: bool,
     }
+
 
     pub async fn list(base_dir: &str, path: &str) -> io::Result<Vec<EntryInfo>> {
         let target_dir = Path::new(base_dir).join(path);
@@ -29,4 +30,13 @@ pub mod files {
 
         Ok(result)
     }
+}
+
+
+pub fn greet() {
+    println!("hello");
+}
+
+pub fn bye() {
+    println!("bye");
 }

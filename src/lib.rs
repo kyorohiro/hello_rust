@@ -1,8 +1,9 @@
+pub mod app_utils;
 use std::{collections::HashMap, sync::{LazyLock, Mutex, RwLock}};
 
 use axum::{Router, extract::{Request}, http::StatusCode, response::IntoResponse, routing::get};
 use url::form_urlencoded;
-pub mod app_utils;
+
 
 //
 // app state
