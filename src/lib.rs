@@ -42,41 +42,57 @@ async fn hello_handler(req: Request) -> impl IntoResponse {
 
 async fn list_handler(req: Request) -> impl IntoResponse {
     println!("> list_handler");
-    //let url_path = req.uri().path().to_string();
+
     let query = req.uri().query().unwrap_or("").to_string();
-    // req.uri().query()
 
     let mut params = HashMap::new();
     for (key, value) in form_urlencoded::parse(query.as_bytes()) {
         params.insert(key.into_owned(), value.into_owned());
     }
 
-    println!(">> params {:?}" , params);
-    let path = params.get("path").unwrap();
-
-    //params.get("k")
-    //crate::
+    println!(">> params {:?}", params);
+    let path = params.get("path");
+    if path.is_none() {
+        let body = serde_json::json!({"error": "missing path"});
+        return (
+            StatusCode::BAD_REQUEST,
+            [(axum::http::header::CONTENT_TYPE, "application/json")],
+            serde_json::to_string(&body).unwrap(),
+        );
+    }
+    let path = path.unwrap();
     let mut res_files: Vec<serde_json::Value> = Vec::new();
-    let files = crate::app_utils::files::list(&get_base_dir(), &path)
-        .await
-        .unwrap();
-    for i in 0..files.len() {
-        let f = files.get(i);
-        if f.is_some() {
-            let f = f.unwrap();
-            res_files.push(serde_json::json!({
-                "name": f.name,
-                "isDir": f.is_dir,
-                "isFile": f.is_file,
-            }));
-        }
+    let files = crate::app_utils::files::list(&get_base_dir(), &path).await; //.unwrap();
+    if files.is_err() {
+        let body = serde_json::json!({"error": "list failed"});
+        return (
+            StatusCode::BAD_REQUEST,
+            [(axum::http::header::CONTENT_TYPE, "application/json")],
+            serde_json::to_string(&body).unwrap(),
+        );
+    }
+    // is_err で確認済み
+    let files = files.unwrap();
+
+    for f in &files {
+        res_files.push(serde_json::json!({
+            "name": f.name,
+            "isDir": f.is_dir,
+            "isFile": f.is_file,
+        }));
     }
 
     let body = serde_json::json!({
         "files": res_files
     });
+
     println!("body:{:?}", body);
-    (StatusCode::OK, serde_json::to_string(&body).unwrap())
+
+    (
+        StatusCode::OK,
+        [(axum::http::header::CONTENT_TYPE, "application/json")],
+        serde_json::to_string(&body).unwrap(),
+    )
 }
 
 pub fn app() -> Router {
